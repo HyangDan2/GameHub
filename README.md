@@ -1,6 +1,6 @@
 # HD2Lab GameHub
 
-A small browser arcade connecting Particle Beat, VALKYRIE, and ChibiLink.
+A small browser arcade connecting HD2Cops, VALKYRIE EIRA, Particle Beat, VALKYRIE, and ChibiLink.
 
 **[Open GameHub](https://hyangdan2.github.io/GameHub/)** · [Creation and operations guide](GAMEHUB_GUIDE.md) · [Game return integration](GAMEHUB_RETURN_GUIDE.md)
 

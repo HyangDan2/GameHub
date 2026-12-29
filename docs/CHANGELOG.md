@@ -1,5 +1,10 @@
 # Changelog
 
+## 2026-12-29 — HD2Cops joins the arcade
+
+- Added HD2Cops (`CLDPilot0002`) to `data/games.json` as the first card, with its title art and [onboarding evidence](onboarding/hd2cops.md).
+- Added it to the static Play menu and the mobile drawer in `index.html`. The other hubs read the catalog themselves.
+
 ## 2026-11-21 — Diary-style social card
 
 - Replaced `assets/branding/share.png` (1200×630) with the `HD2's Diary` share-card layout: Soft Iris wash, dual-skew `.mark` + `HD2Lab | GameHub` header, `Pick your / next play.` headline, the hero description and two chips on the left, and one white summary card on the right listing the four published games with their subtitle and genre (VALKYRIE EIRA · Skybreak · Shooter, Particle Beat · Rhythm, VALKYRIE · Action, ChibiLink · Puzzle).

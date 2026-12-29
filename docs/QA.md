@@ -52,3 +52,10 @@ Initial review date: 2026-10-20.
 - Visual review: full-page desktop (1440 px) and mobile (390 px) screenshots were retaken after the palette, mark, and navigation change. See [desktop](evidence/desktop.png) and [mobile](evidence/mobile.png).
 - Scope: markup, styles, favicons, share image, and hub links only. The game catalog, play destinations, storage behavior, and deployment workflow are unchanged.
 - Merge and hosted acceptance (`npm run verify:hosted`) are still pending; no claim is made about the deployed site in this review.
+
+## 2026-12-29 — HD2Cops onboarding
+
+- `npm run validate` (5 games), the unit tests, and the build passed. All 20 Chromium browser checks passed locally with an already installed Chromium build instead of the pinned one; the pinned build runs in CI.
+- `npm run check:links`: all five destinations returned HTTP 200.
+- Opened the published game, started it with emulated touch, and confirmed that stage 1 runs without page errors. This is a startup check, not a full play session.
+- No physical phone was tested.
