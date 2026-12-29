@@ -2,6 +2,29 @@
   "schemaVersion": 1,
   "games": [
     {
+      "id": "hd2cops",
+      "repositoryUrl": "https://github.com/HyangDan2/CLDPilot0002",
+      "playUrl": "https://hyangdan2.github.io/CLDPilot0002/",
+      "title": "HD2Cops",
+      "subtitle": "Bugs in the Hyperdimension Bar",
+      "description": "Take cover behind the bar with Hyangdan and shoot the software bugs that slipped in. Hold out for a minute, beat the boss, and see how many stages you can clear.",
+      "genre": "Shooter",
+      "thumbnail": "assets/games/hd2cops.webp",
+      "thumbnailAlt": "Hyangdan smiling in the Hyperdimension Bar above the HD2Cops title",
+      "inputs": [
+        "mouse",
+        "touch"
+      ],
+      "mobileOrientation": "any",
+      "mobileSupport": "emulated",
+      "status": "published",
+      "sortOrder": 30,
+      "sourceRevision": "e4201587731839b7344df8423ab6b4ef04d44d2a",
+      "evidencePath": "docs/onboarding/hd2cops.md",
+      "accent": "#c9a8ff",
+      "imageKind": "artwork"
+    },
+    {
       "id": "valkyrie-eira",
       "repositoryUrl": "https://github.com/HyangDan2/AGPilot0001",
       "playUrl": "https://hyangdan2.github.io/AGPilot0001/",
