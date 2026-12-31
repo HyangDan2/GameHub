@@ -1,4 +1,4 @@
-import { visibleGames, safePlayUrl } from './catalog.js';
+import { visibleGames, safePlayUrl, playHref } from './catalog.js';
 
 const grid = document.querySelector('#game-grid');
 const count = document.querySelector('#game-count');
@@ -37,7 +37,7 @@ function card(game, index) {
   body.append(kicker, element('h3', 'card-title', game.title), element('p', 'card-subtitle', game.subtitle ?? ''), element('p', 'card-description', game.description), meta);
   if (game.status === 'published' && safePlayUrl(game.playUrl)) {
     const link = element('a', 'play-link', 'Play Now');
-    link.href = game.playUrl;
+    link.href = playHref(game.playUrl);
     link.setAttribute('aria-label', `Play ${game.title}`);
     const arrow = element('span', '', '↗'); arrow.setAttribute('aria-hidden', 'true'); link.append(arrow);
     body.append(link);
