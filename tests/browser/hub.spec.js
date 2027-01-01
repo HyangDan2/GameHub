@@ -1,6 +1,8 @@
 import { test, expect } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
+import { playHref } from '../../js/catalog.js';
 const catalog = JSON.parse(await readFile(new URL('../../data/games.json', import.meta.url), 'utf8'));
+const playUrl = game => new URL(playHref(game.playUrl), 'http://127.0.0.1:4173/GameHub/').href;
 const gameById = id => catalog.games.find(game => game.id === id);
 const visibleCount = data => data.games.filter(game => game.status !== 'draft').length;
 const ready = async (page, data = catalog) => { await page.goto('./'); await expect(page.locator('.game-card')).toHaveCount(visibleCount(data)); };
@@ -11,16 +13,16 @@ for (const width of [360, 390, 768, 1440]) {
     await ready(page);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     for (const img of await page.locator('.card-image img').all()) await expect(img).toHaveJSProperty('naturalWidth', 960);
-    for (const game of catalog.games) await expect(page.getByRole('link', { name: `Play ${game.title}`, exact: true })).toHaveAttribute('href', game.playUrl);
+    for (const game of catalog.games) await expect(page.getByRole('link', { name: `Play ${game.title}`, exact: true })).toHaveAttribute('href', playHref(game.playUrl));
     expect(errors).toEqual([]);
   });
 }
 test('each game opens its exact URL in the same tab', async ({ page, context }) => {
   for (const game of catalog.games) {
-    await page.route(game.playUrl, route => route.fulfill({ body: '<h1>Game destination</h1>', contentType: 'text/html' }));
+    await page.route(playUrl(game), route => route.fulfill({ body: '<h1>Game destination</h1>', contentType: 'text/html' }));
     await ready(page);
     await page.getByRole('link', { name: `Play ${game.title}`, exact: true }).click();
-    await expect(page).toHaveURL(game.playUrl); expect(context.pages()).toHaveLength(1);
+    await expect(page).toHaveURL(playUrl(game)); expect(context.pages()).toHaveLength(1);
   }
 });
 test('keyboard navigation has visible focus and activates a game', async ({ page }) => {
@@ -33,8 +35,8 @@ test('keyboard navigation has visible focus and activates a game', async ({ page
   for (let i = 0; i < 60 && !(await target.evaluate(el => el === document.activeElement)); i++) await page.keyboard.press('Tab');
   await expect(target).toBeFocused();
   expect(await target.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
-  await page.route(game.playUrl, route => route.fulfill({ body: 'Destination' }));
-  await page.keyboard.press('Enter'); await expect(page).toHaveURL(game.playUrl);
+  await page.route(playUrl(game), route => route.fulfill({ body: 'Destination' }));
+  await page.keyboard.press('Enter'); await expect(page).toHaveURL(playUrl(game));
 });
 test('catalog failure offers a working retry', async ({ page }) => {
   let fail = true;
@@ -72,10 +74,10 @@ test('touch can launch a game', async ({ browser }) => {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   const page = await context.newPage();
   const game = gameById('valkyrie');
-  await page.route(game.playUrl, route => route.fulfill({ body: 'Game' }));
+  await page.route(playUrl(game), route => route.fulfill({ body: 'Game' }));
   await page.goto('http://127.0.0.1:4173/GameHub/');
   await page.getByRole('link', { name: `Play ${game.title}`, exact: true }).tap();
-  await expect(page).toHaveURL(game.playUrl); await context.close();
+  await expect(page).toHaveURL(playUrl(game)); await context.close();
 });
 test('HD2Lab brand and the shared hub tabs are linked', async ({ page }) => {
   await page.goto('./');
@@ -85,17 +87,17 @@ test('HD2Lab brand and the shared hub tabs are linked', async ({ page }) => {
   // Info (dropdown), About.
   const tabs = page.locator('.header-nav .nav-tab');
   await expect(tabs).toHaveCount(7);
-  await expect(tabs.nth(0)).toHaveAttribute('href', 'https://hyangdan2.github.io/');
+  await expect(tabs.nth(0)).toHaveAttribute('href', '../');
   await expect(tabs.nth(1)).toHaveText('Apps');
-  await expect(tabs.nth(1)).toHaveAttribute('href', 'https://hyangdan2.github.io/ApplicationHub/');
+  await expect(tabs.nth(1)).toHaveAttribute('href', '../ApplicationHub/');
   await expect(tabs.nth(2)).toHaveText('Play');
   await expect(tabs.nth(2)).toHaveAttribute('aria-current', 'page');
-  await expect(tabs.nth(3)).toHaveAttribute('href', 'https://hyangdan2.github.io/TechnicalHub/');
-  await expect(tabs.nth(4)).toHaveAttribute('href', 'https://hyangdan2.github.io/diary/');
+  await expect(tabs.nth(3)).toHaveAttribute('href', '../TechnicalHub/');
+  await expect(tabs.nth(4)).toHaveAttribute('href', '../diary/');
   await expect(tabs.nth(5)).toHaveText('Info');
-  await expect(tabs.nth(5)).toHaveAttribute('href', 'https://hyangdan2.github.io/InformationHub/');
+  await expect(tabs.nth(5)).toHaveAttribute('href', '../InformationHub/');
   await expect(tabs.nth(6)).toHaveText('About');
-  await expect(tabs.nth(6)).toHaveAttribute('href', 'https://hyangdan2.github.io/about/');
+  await expect(tabs.nth(6)).toHaveAttribute('href', '../about/');
   await expect(page.locator('.header-nav [aria-current="page"]')).toHaveCount(1);
   await expect(page.locator('.web-hq-link, .hub-link')).toHaveCount(0);
   await expect(page.locator('link[rel="icon"][type="image/svg+xml"]')).toHaveAttribute('href', './assets/branding/favicon.svg');
@@ -104,30 +106,30 @@ test('HD2Lab brand and the shared hub tabs are linked', async ({ page }) => {
 });
 
 const APPS_MENU = [
-  ['Midpoint', 'https://hyangdan2.github.io/PKPilot0002/'],
-  ['Film Studio', 'https://hyangdan2.github.io/AGPilot0007/'],
-  ['Shutterplate', 'https://hyangdan2.github.io/PKPilot0003/'],
-  ['DOS Player', 'https://hyangdan2.github.io/PKPilot0006/'],
-  ['Statelia', 'https://hyangdan2.github.io/PKPilot0018/'],
-  ['HD2Markdown Viewer', 'https://hyangdan2.github.io/PKPilot0008/'],
-  ['Machine Learning Lab', 'https://hyangdan2.github.io/EDPilot0001/'],
-  ['CinePlate', 'https://hyangdan2.github.io/PKPilot0011/'],
-  ['ObjectLens', 'https://hyangdan2.github.io/PKPilot0012/'],
-  ['CodePlayground', 'https://hyangdan2.github.io/PKPilot0013/'],
-  ['SlideDeck', 'https://hyangdan2.github.io/PKPilot0014/'],
-  ['FrameBuilder', 'https://hyangdan2.github.io/PKPilot0015/'],
+  ['Midpoint', '../PKPilot0002/'],
+  ['Film Studio', '../AGPilot0007/'],
+  ['Shutterplate', '../PKPilot0003/'],
+  ['DOS Player', '../PKPilot0006/'],
+  ['Statelia', '../PKPilot0018/'],
+  ['HD2Markdown Viewer', '../PKPilot0008/'],
+  ['Machine Learning Lab', '../EDPilot0001/'],
+  ['CinePlate', '../PKPilot0011/'],
+  ['ObjectLens', '../PKPilot0012/'],
+  ['CodePlayground', '../PKPilot0013/'],
+  ['SlideDeck', '../PKPilot0014/'],
+  ['FrameBuilder', '../PKPilot0015/'],
 ];
 const PUBLIC_GAMES = catalog.games.filter(game => game.status !== 'draft');
-const PLAY_MENU = PUBLIC_GAMES.map(game => [game.title, game.playUrl]);
+const PLAY_MENU = PUBLIC_GAMES.map(game => [game.title, playHref(game.playUrl)]);
 const DIARY_MENU = [
-  ['Devlog', 'https://hyangdan2.github.io/diary/categories/devlog/'],
-  ['Architecture', 'https://hyangdan2.github.io/diary/categories/architecture/'],
-  ['Troubleshooting', 'https://hyangdan2.github.io/diary/categories/troubleshooting/'],
-  ['Notes', 'https://hyangdan2.github.io/diary/categories/notes/'],
+  ['Devlog', '../diary/categories/devlog/'],
+  ['Architecture', '../diary/categories/architecture/'],
+  ['Troubleshooting', '../diary/categories/troubleshooting/'],
+  ['Notes', '../diary/categories/notes/'],
 ];
 const INFO_MENU = [
-  ['China AI', 'https://hyangdan2.github.io/InformationHub/china-ai/'],
-  ['US Markets', 'https://hyangdan2.github.io/InformationHub/us-markets/'],
+  ['China AI', '../InformationHub/china-ai/'],
+  ['US Markets', '../InformationHub/us-markets/'],
 ];
 
 test('the mobile ≡ unfolds the right drawer as a one-line list whose Apps, Play, Diary, and Info rows unfold one at a time', async ({ page }) => {
@@ -155,9 +157,9 @@ test('the mobile ≡ unfolds the right drawer as a one-line list whose Apps, Pla
     expect(row.height).toBeGreaterThanOrEqual(44);
     expect(row.height).toBeLessThanOrEqual(48);
   }
-  await expect(items.nth(0)).toHaveAttribute('href', 'https://hyangdan2.github.io/');
-  await expect(items.nth(5)).toHaveAttribute('href', 'https://hyangdan2.github.io/InformationHub/');
-  await expect(items.nth(6)).toHaveAttribute('href', 'https://hyangdan2.github.io/about/');
+  await expect(items.nth(0)).toHaveAttribute('href', '../');
+  await expect(items.nth(5)).toHaveAttribute('href', '../InformationHub/');
+  await expect(items.nth(6)).toHaveAttribute('href', '../about/');
   await expect(drawer.locator('.drawer-item-meta, .drawer-item-desc')).toHaveCount(0);
   await expect(drawer.locator('[aria-current="page"]')).toHaveCount(1);
   await expect(drawer.locator('[aria-current="page"]')).toHaveText('Play');
@@ -210,7 +212,7 @@ test('the mobile ≡ unfolds the right drawer as a one-line list whose Apps, Pla
 
   // Diary is its own accordion with the four categories under it.
   const diaryRow = group('diary').locator('.drawer-split .drawer-item');
-  await expect(diaryRow).toHaveAttribute('href', 'https://hyangdan2.github.io/diary/');
+  await expect(diaryRow).toHaveAttribute('href', '../diary/');
   const diaryToggle = drawer.getByRole('button', { name: 'Diary sections' });
   await expect(diaryToggle).toHaveAttribute('aria-expanded', 'false');
   await diaryToggle.click();
@@ -225,7 +227,7 @@ test('the mobile ≡ unfolds the right drawer as a one-line list whose Apps, Pla
 
   // Info is its own accordion with the China AI channel under it.
   const infoRow = group('info').locator('.drawer-split .drawer-item');
-  await expect(infoRow).toHaveAttribute('href', 'https://hyangdan2.github.io/InformationHub/');
+  await expect(infoRow).toHaveAttribute('href', '../InformationHub/');
   const infoToggle = drawer.getByRole('button', { name: 'Info sections' });
   await expect(infoToggle).toHaveAttribute('aria-expanded', 'false');
   await infoToggle.click();
@@ -282,10 +284,10 @@ test('the Apps, Play, Diary, and Info tabs unfold their sections on hover and ke
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto('./');
   const menus = [
-    ['apps', 'Apps', 'https://hyangdan2.github.io/ApplicationHub/', APPS_MENU],
-    ['play', 'Play', 'https://hyangdan2.github.io/GameHub/', PLAY_MENU],
-    ['diary', 'Diary', 'https://hyangdan2.github.io/diary/', DIARY_MENU],
-    ['info', 'Info', 'https://hyangdan2.github.io/InformationHub/', INFO_MENU],
+    ['apps', 'Apps', '../ApplicationHub/', APPS_MENU],
+    ['play', 'Play', '../GameHub/', PLAY_MENU],
+    ['diary', 'Diary', '../diary/', DIARY_MENU],
+    ['info', 'Info', '../InformationHub/', INFO_MENU],
   ];
   for (const [key, label, href, entries] of menus) {
     const wrapper = page.locator(`.nav-dropdown[data-nav-group="${key}"]`);

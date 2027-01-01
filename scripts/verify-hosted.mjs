@@ -1,6 +1,7 @@
 import { chromium } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { checkUrl } from './check-links.mjs';
+import { playHref } from '../js/catalog.js';
 const url = 'https://hyangdan2.github.io/GameHub/';
 await checkUrl(url);
 const expected = JSON.parse(await readFile('data/games.json', 'utf8')).games.filter(g => g.status !== 'draft');
@@ -15,7 +16,7 @@ try {
     const card = page.locator(`[data-game="${game.id}"]`);
     if (!(await card.locator('img').evaluate(img => img.complete && img.naturalWidth > 0))) throw new Error(`Broken thumbnail: ${game.id}`);
     if (game.status === 'published') {
-      if (await card.locator('a').getAttribute('href') !== game.playUrl) throw new Error(`Incorrect link: ${game.id}`);
+      if (await card.locator('a').getAttribute('href') !== playHref(game.playUrl)) throw new Error(`Incorrect link: ${game.id}`);
       await checkUrl(game.playUrl);
     }
   }

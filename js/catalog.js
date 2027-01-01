@@ -11,3 +11,9 @@ export function safePlayUrl(value) {
   try { const url = new URL(value); return url.protocol === 'https:' && !url.username && !url.password; }
   catch { return false; }
 }
+
+// The catalog keeps public addresses. Sibling pages are linked relative to this
+// hub, so the same build works on every host with the same folder names.
+export function playHref(value) {
+  return value.replace(/^https:\/\/hyangdan2\.github\.io\//, '../');
+}
